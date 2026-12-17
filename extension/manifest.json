@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "收藏夹灵感画布 · 抖音采集",
+  "version": "2.4.1",
+  "description": "旁路采集抖音「喜欢 / 收藏」列表，投递到收藏夹灵感画布。不构造请求，不滚动页面。",
+  "permissions": ["storage"],
+  "host_permissions": ["http://127.0.0.1:8124/*"],
+  "externally_connectable": {
+    "matches": [
+      "http://localhost:8123/*",
+      "http://127.0.0.1:8123/*",
+      "https://dajiaofish.github.io/*"
+    ]
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "收藏夹灵感画布采集器"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.douyin.com/*"],
+      "js": ["douyin-main.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://www.douyin.com/*"],
+      "js": ["douyin-collect.js"],
+      "run_at": "document_start",
+      "world": "ISOLATED"
+    },
+    {
+      "matches": [
+        "http://localhost:8123/*",
+        "http://127.0.0.1:8123/*",
+        "https://dajiaofish.github.io/*",
+        "file:///*"
+      ],
+      "js": ["canvas-bridge.js"],
+      "run_at": "document_idle",
+      "world": "ISOLATED"
+    }
+  ]
+}

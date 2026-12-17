@@ -1,0 +1,232 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>收藏夹灵感画布 · 把收藏铺成一张无限画布</title>
+<link rel="stylesheet" href="styles.css?v=179">
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <span class="brand-name">收藏夹灵感画布</span>
+      <span class="brand-en">Favorites Canvas</span>
+    </div>
+
+    <div class="topbar-center">
+      <select id="boardSelect" class="select" aria-label="切换画板"></select>
+      <button id="newBoardBtn" class="btn ghost" data-press="standard">＋ 新画板</button>
+      <div class="topbar-slogan"><span class="slogan-text">不要让你的收藏夹变成吃灰的垃圾库。</span></div>
+    </div>
+
+    <div class="topbar-right">
+      <button id="exportBtn" class="btn ghost" data-press="standard">导出</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+
+    <aside class="side-panel" id="panelLeft">
+      <div class="panel-rail">
+        <button class="rail-btn" data-collapse="panelLeft" data-press="compact" title="折叠 / 展开">◧</button>
+        <span class="rail-label">区块</span>
+      </div>
+      <div class="panel-body">
+        <div class="panel-head toggle-head" id="boardHead">
+          <span>画板</span>
+          <span class="ph-tools">
+            <button class="mini-add" id="folderAddBtn" title="新建收藏夹" data-press="compact"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M1.6 4.2h4.2l1.4 2h7.2v6.4H1.6z"/></svg></button>
+            <button class="mini-add" id="boardAddBtn" title="新建画板" data-press="compact">＋</button>
+            <i class="ph-arrow">▾</i>
+          </span>
+        </div>
+        <div id="boardList" class="board-list"></div>
+        <div class="panel-head sub"><span>统计</span></div>
+        <div id="stats" class="stats"></div>
+      </div>
+      <div class="panel-grip" title="拖动调整面板宽度"></div>
+    </aside>
+
+    <main id="stage">
+      <div id="importToast" class="import-toast" hidden></div>
+      <div id="viewport">
+        <div id="world">
+          <svg id="layerEdges" class="layer"></svg>
+          <div id="layerCards" class="layer"></div>
+          <div id="layerGroups" class="layer"></div>
+        </div>
+      </div>
+
+      <div id="marquee" hidden></div>
+
+      <div id="hint" class="hint">
+        <b>中键拖动</b> 平移 · <b>Ctrl+滚轮</b> 缩放 · <b>空白处拖动</b> 框选 · <b>右键</b> 新建 ·
+        <b>选中后按 G</b> 分组
+      </div>
+
+      <div id="zoomHud" class="zoom-hud">
+        <button class="zoom-btn" data-zoom="out" data-press="compact">−</button>
+        <span id="zoomValue">100%</span>
+        <button class="zoom-btn" data-zoom="in" data-press="compact">＋</button>
+        <button class="zoom-btn" data-zoom="fit" data-press="compact" title="适应全部">⤢</button>
+      </div>
+
+      <div id="emptyTip" class="empty-tip" hidden>
+        <div class="empty-title">这张画布还空着</div>
+        <div class="empty-desc">把抖音里复制的视频链接粘进来，一条就是一张卡。摆在一起，就是它们的关系。</div>
+        <button id="emptyPasteBtn" class="btn primary" data-press="standard">粘贴第一条</button>
+      </div>
+    </main>
+
+    <aside class="side-panel right" id="panelRight">
+      <div class="panel-rail">
+        <button class="rail-btn" data-collapse="panelRight" data-press="compact" title="折叠 / 展开">◨</button>
+        <span class="rail-label">导入</span>
+        <span class="rail-badge" id="railBadge" hidden>0</span>
+      </div>
+      <div class="panel-body">
+        <div class="panel-seg" id="cardPropHead" hidden><span>选中的卡片</span></div>
+        <div class="card-props" id="cardProps" hidden>
+          <div class="cp-row">
+            <span class="cp-label">字号</span>
+            <button class="cp-btn" data-fs="-1" data-press="compact" type="button">－</button>
+            <span class="cp-val" id="fsVal">100%</span>
+            <button class="cp-btn" data-fs="1" data-press="compact" type="button">＋</button>
+            <button class="cp-reset" id="fsReset" data-press="compact" type="button">恢复</button>
+          </div>
+        </div>
+        <div class="panel-seg"><span>素材导入</span></div>
+        <div class="dedup-row">
+          <button id="dedupToggle" class="switch is-on" type="button" role="switch" aria-checked="true" title="禁止重复导入">
+            <span class="switch-knob"></span>
+          </button>
+          <span class="switch-label">禁止重复导入</span>
+          <span class="dedup-hint" id="dedupHint">已有的会跳过</span>
+        </div>
+        <div class="cover-cache-row" id="coverCacheRow" hidden>
+          <span class="cc-label">封面缓存</span>
+          <span class="cc-size" id="ccSize">还没有</span>
+          <button class="cc-clear" id="ccClear" type="button" data-press="compact" title="清掉本机存着的封面图">清理</button>
+        </div>
+        <nav class="tabs" id="rightTabs">
+          <button class="tab is-on" data-tab="paste" data-press="compact">粘贴视频链接</button>
+          <button class="tab" data-tab="ext" data-press="compact">扩展采集视频<span class="tab-badge" id="extBadge" hidden>0</span></button>
+          <button class="tab" data-tab="json" data-press="compact">JSON 导入</button>
+        </nav>
+
+        <div class="tab-pane" data-pane="paste">
+          <div class="pane-note">粘<b>抖音链接</b>就行：地址栏里的长链接、分享里复制的短链接都认。带分享文案一起粘也行，标题先用文案里那行字；没有就显示「待补标题」，之后在卡片上直接改。</div>
+          <textarea id="pasteInput" class="paste-input" placeholder="在这里粘贴抖音链接，一行一条"></textarea>
+          <div class="paste-foot">
+            <span id="pasteCount" class="paste-count">本次已添加 0</span>
+            <button id="pasteGo" class="btn primary" data-press="standard">添加</button>
+          </div>
+          <div class="pane-hint">抖音里：分享 → 复制链接，直接粘过来就行。</div>
+        </div>
+
+        <div class="tab-pane" data-pane="ext" hidden>
+          <div class="svc-box" id="svcBox" hidden>
+            <div class="svc-banner" id="svcBanner">
+              <span id="svcText">未就绪</span>
+            </div>
+            <div class="svc-restart-card">
+              <div class="svc-restart-text">
+                <b>重新启动接收端口</b>
+                <span>如果浏览器扩展提示找不到插件，点一下这里</span>
+              </div>
+              <button id="svcRestart" class="svc-btn" type="button" data-press="compact">重启</button>
+            </div>
+          </div>
+          <div class="svc-box" id="webBox" hidden>
+            <div class="svc-banner" id="webBanner">
+              <span id="webText">未检测到扩展</span>
+            </div>
+            <div class="svc-restart-card">
+              <div class="svc-restart-text">
+                <b>没找到扩展？</b>
+                <span>确认采集器已装在当前浏览器，并固定在工具栏</span>
+              </div>
+              <button id="webRecheck" class="svc-btn" type="button" data-press="compact">重新检测</button>
+            </div>
+          </div>
+          <div class="ext-status">
+            <span class="dot" id="extDot"></span>
+            <span id="extText">未检测到扩展</span>
+          </div>
+          <div class="pane-note" id="extNote">在 Chrome 或 Edge 里装好扩展后，打开抖音收藏往下滑一遍，这里会收到卡片。</div>
+          <div class="inbox-head"><span>待导入</span><b id="inboxCount">0</b></div>
+          <div id="inbox" class="inbox"></div>
+          <div class="pane-actions">
+            <button id="inboxPlace" class="btn primary" data-press="standard" disabled>放到画布</button>
+            <button id="inboxClear" class="btn ghost" data-press="standard">清空</button>
+          </div>
+        </div>
+
+        <div class="tab-pane" data-pane="json" hidden>
+          <div id="dropZone" class="drop-zone">
+            <div class="dz-title">把 .json 拖到这里</div>
+            <div class="dz-sub">或者 <button id="jsonPick" class="link-btn" data-press="compact">选择文件</button></div>
+          </div>
+          <div class="pane-actions">
+            <button id="jsonExport" class="btn ghost" data-press="standard">导出当前画板</button>
+          </div>
+          <div class="pane-note small">
+            没有 .json 文件？<br>
+            ○ 想备份 / 换电脑 — 点上面「导出当前画板」，之后拖回来就是原样<br>
+            ○ 别人给的画板 — 直接把文件拖进来<br>
+            ○ 只想收几条视频 — 用左边的「粘贴视频链接」<br>
+            ○ 要搬整个收藏夹 — 用「扩展采集视频」<br>
+          </div>
+        </div>
+
+        <div class="panel-split"></div>
+        <div class="panel-seg toggle-head" id="thinkHead">
+          <span>思考板</span>
+          <span class="ph-tools"><span class="seg-note" id="thinkCount"></span><i class="ph-arrow">▾</i></span>
+        </div>
+        <div id="thinkBody" class="think-body">
+          <div class="think-new" id="thinkNew"></div>
+          <div class="think-sub think-list-head" id="thinkListHead"><span>当前画板的思考板</span><i class="ph-arrow">▾</i></div>
+          <div id="thinkList" class="think-list"></div>
+        </div>
+
+        <div class="panel-split"></div>
+        <div class="panel-seg toggle-head" id="stickerHead">
+          <span>贴图</span>
+          <span class="ph-tools"><i class="ph-arrow">▾</i></span>
+        </div>
+        <div id="stickerBody" class="sticker-body">
+          <div class="sticker-grid" id="stickerGrid"></div>
+        </div>
+      </div>
+      <div class="panel-grip" title="拖动调整面板宽度"></div>
+    </aside>
+
+  </div>
+</div>
+
+<div id="floatBar" class="float-bar" hidden></div>
+<div id="ctxMenu" class="ctx-menu" hidden></div>
+<div id="colorPop" class="color-pop" hidden></div>
+<div id="inlineEdit" class="inline-edit" hidden>
+  <div class="ie-title" id="ieTitle">重命名</div>
+  <input id="ieInput" class="ie-input" type="text" spellcheck="false" />
+  <div class="ie-actions">
+    <button class="ie-btn" data-ie="cancel" data-press="standard">取消</button>
+    <button class="ie-btn primary" data-ie="ok" data-press="standard">确定</button>
+  </div>
+</div>
+
+<textarea id="clipboardSink" class="clipboard-sink" aria-hidden="true"></textarea>
+<input type="file" id="fileInput" accept="image/*" multiple hidden>
+
+<script src="js/store.js?v=179"></script>
+<script src="js/motion.js?v=179"></script>
+<script src="js/covers.js?v=179"></script>
+<script src="js/render.js?v=179"></script>
+<script src="js/app.js?v=179"></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  body {
+    width: 300px;
+    margin: 0;
+    padding: 12px 13px 14px;
+    font: 12px/1.6 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    color: #2F3032;
+    background: #F7F5EF;
+  }
+  .hd { font-size: 12px; font-weight: 600; letter-spacing: .2px; }
+  .row { display: flex; align-items: baseline; gap: 6px; margin: 9px 0 7px; color: #6E6E68; }
+  .row b { font-size: 20px; color: #2F3032; font-variant-numeric: tabular-nums; }
+  .st {
+    margin: -2px 0 9px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #089A50;
+  }
+  .st.off { color: #A5A49B; }
+  .diag {
+    border: 1px solid rgba(47, 48, 50, .16);
+    border-radius: 3px;
+    padding: 7px 8px;
+    margin-bottom: 9px;
+    background: #FBFAF5;
+  }
+  .dline { display: flex; gap: 6px; font-size: 11px; color: #6E6E68; }
+  .dline > i {
+    font-style: normal;
+    color: #2F3032;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .paths { margin-top: 5px; font-size: 10.5px; line-height: 1.65; color: #55564F; word-break: break-all; }
+  .paths em { color: #A5A49B; font-style: normal; }
+  #svc.up { color: #089A50; font-weight: 600; }
+  #svc.down { color: #C0392B; }
+  .pushall {
+    margin-top: 7px;
+    padding: 4px 0;
+    font-size: 11px;
+  }
+  .pushall:disabled { opacity: .55; cursor: default; }
+  ul { list-style: none; margin: 0 0 10px; padding: 0; }
+  li {
+    padding: 5px 0;
+    border-top: 1px dashed rgba(47, 48, 50, .18);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  li.empty { color: #A5A49B; border-top: 0; }
+  .tip { color: #6E6E68; font-size: 11px; line-height: 1.7; margin-bottom: 9px; }
+  button {
+    width: 100%;
+    padding: 6px 0;
+    cursor: pointer;
+    font: inherit;
+    color: #2F3032;
+    background: #EFEBE0;
+    border: 1px solid rgba(47, 48, 50, .3);
+    border-radius: 3px;
+  }
+  button:hover { background: #E5E1D6; }
+  button.pause { margin-bottom: 6px; }
+  button.pause.on {
+    background: #E7FAF0;
+    border-color: rgba(10, 184, 97, 0.5);
+    color: #089A50;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+  <div class="hd">收藏夹灵感画布 · 采集器</div>
+  <div class="row"><span>队列</span><b id="total">0</b><span>条</span></div>
+  <div class="st" id="state">采集中</div>
+
+  <div class="diag">
+    <div class="dline"><span>当前页</span><i id="dpage">—</i></div>
+    <div class="dline"><span>截获</span><i id="dbatch">—</i></div>
+    <div class="paths" id="dpaths"></div>
+  </div>
+
+  <div class="diag">
+    <div class="dline"><span>画布页</span><i id="bridge">—</i></div>
+    <div class="dline"><span>桌面端</span><i id="svc">检查中…</i></div>
+    <div class="dline"><span>推送</span><i id="svchint">—</i></div>
+    <button id="pushAll" class="pushall">推送到桌面端</button>
+  </div>
+
+  <ul id="recent"></ul>
+  <div class="tip">只在自己的主页采：喜欢、收藏、收藏夹。首页、推荐流、别人的主页都不碰。</div>
+  <button id="pause" class="pause">暂停采集</button>
+  <button id="clear">清空队列</button>
+  <script src="popup.js"></script>
+</body>
+</html>

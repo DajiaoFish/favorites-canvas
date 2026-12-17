@@ -1,0 +1,17 @@
+{
+  "name": "favorites-inspiration-canvas",
+  "productName": "收藏夹灵感画布",
+  "version": "1.0.0",
+  "description": "把抖音收藏铺成一张可以拖、可以连线的二维灵感画布（桌面版）",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "web": "node build.js",
+    "pack": "electron-packager . 收藏夹灵感画布 --platform=win32 --arch=x64 --out=dist --overwrite --asar --ignore=\"^/dist\" --ignore=\"^/preview\\.png$\""
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^33.4.11"
+  }
+}
