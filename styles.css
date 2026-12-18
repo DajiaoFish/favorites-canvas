@@ -1,4 +1,4 @@
-/* ── 基础 ───────────────────────────────────────────── */
+﻿/* ── 基础 ───────────────────────────────────────────── */
 :root {
   --bg: #EFF1F4;
   --panel: #FFFFFF;
@@ -4539,3 +4539,4 @@ body, input, textarea, select, button, .brand-name {
 .cover-cache-row .cc-clear:hover {
   background: rgba(0, 0, 0, 0.05);
 }
+
