@@ -6262,31 +6262,50 @@
     wireUI();
     window.__FC_SAVE_COVERS__ = saveCoversLocally;
     startCoverArchiver();
-    const loaded = await S.init();
-    if (!loaded) {
-      /* 首次打开：桌面版/单文件有内联的 FCSeed；
-         网页版部署（GitHub Pages）没有内联，就按相对路径取 seed/board.json */
-      let seed = window.FCSeed || null;
-      if (!seed && /^https?:$/.test(location.protocol)) {
-        try {
-          const res = await fetch("seed/board.json", { cache: "no-store" });
-          if (res.ok) seed = await res.json();
-        } catch (err) {
-          seed = null;
-        }
+
+    /* 取示例画板：单文件/桌面版读内联的 FCSeed，网页版按相对路径取 seed/board.json */
+    async function loadSeedData() {
+      if (window.FCSeed && Array.isArray(window.FCSeed.cards)) return window.FCSeed;
+      if (!/^https?:$/.test(location.protocol)) return null;
+      try {
+        const res = await fetch("seed/board.json", { cache: "no-store" });
+        if (res.ok) return await res.json();
+      } catch (err) {
+        return null;
       }
+      return null;
+    }
+
+    let loaded = false;
+    try {
+      loaded = await S.init();
+    } catch (err) {
+      console.error("init failed", err);
+      loaded = false;
+    }
+
+    /* 示例画板空着（首次打开 / 数据缺失 / 被清过）就灌一次 */
+    const demoBoard = S.state.boards.find((x) => x.id === "board_demo");
+    if (!loaded || !demoBoard || !demoBoard.cards.length) {
+      const seed = await loadSeedData();
       if (seed) {
         S.loadSeed(seed);
         firstPaint();
         flashHint("已加载示例画板");
+        renderCoverCache();
         return;
       }
     }
-    if (loaded) {
+
+    if (loaded && window.Covers) {
       /* 网页版：先把本机存过的封面读回内存，首屏就直接用本地图 */
-      if (window.Covers) await hydrateCovers();
-      firstPaint();
+      try {
+        await hydrateCovers();
+      } catch (err) {
+        console.error("hydrate covers failed", err);
+      }
     }
+    firstPaint();
     renderCoverCache();
   }
 
