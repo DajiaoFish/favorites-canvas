@@ -183,76 +183,34 @@
   }
 
   /* ── 示例数据 ─────────────────────────────────────── */
-  const DEMO_SEED = [
-    ["我家 30㎡ 的收纳改造全记录", "收纳研究所", 1.3333, ["收纳"]],
-    ["三分钟学会叠衣服，衣柜直接多一倍", "整理师阿May", 1.3333, ["收纳"]],
-    ["配色公式：这几个色怎么搭都不土", "色彩笔记", 1.3333, ["配色"]],
-    ["为什么你的排版总是很挤", "排版小林", 1.3333, ["排版"]],
-    ["手机拍出电影感的 5 个设置", "随手拍", 1.3333, ["摄影"]],
-    ["用一张纸讲清楚什么是留白", "排版小林", 1.3333, ["排版"]],
-    ["咖啡渍也能做成纹理素材", "手工日常", 1.3333, ["手工"]],
-    ["这类字体千万别用在小屏上", "字体观察", 1.3333, ["排版"]],
-    ["十分钟做一张海报", "设计速写", 1.3333, ["设计"]],
-    ["把杂乱的桌面清空的思路", "收纳研究所", 1.3333, ["收纳"]],
-    ["低饱和配色的三个陷阱", "色彩笔记", 1.3333, ["配色"]],
-    ["旧衣服改成收纳袋", "手工日常", 1.3333, ["手工"]],
-  ];
+  /* 示例画板完全来自 seed/board.json（构建时内联为 window.FCSeed），
+     代码里不再保留任何占位卡片。 */
+  const SEED_VER =
+    window.FCSeed && Array.isArray(window.FCSeed.cards)
+      ? String(window.FCSeed.cards.length) + "|" + (window.FCSeed.name || "")
+      : "0";
 
   /* 早前版本会往示例画板里自动塞一张教程卡，用户要自己放，这里清掉 */
   const GUIDE_ID = "card_demo_guide";
 
   function buildDemoBoard() {
-    const cards = DEMO_SEED.map(([title, author, ratio, tags], i) =>
-      makeCard(
-        {
-          title,
-          author,
-          ratio,
-          tags,
-          url: "https://www.douyin.com/",
-          duration: 30 + i * 7,
-        },
-        i
-      )
-    );
-    layoutCards(cards);
-
-    const groups = [];
-    const edges = [];
-
-    const g1Ids = cards.slice(5, 10).map((c) => c.id);
-    groups.push({
-      id: uid("group"),
-      name: "排版参考",
-      color: GROUP_COLORS[0],
-      memberIds: g1Ids,
-    });
-    const g2Ids = [cards[0].id, cards[1].id];
-    groups.push({
-      id: uid("group"),
-      name: "配色灵感",
-      color: GROUP_COLORS[1],
-      memberIds: g2Ids,
-    });
-
-    edges.push({
-      id: uid("edge"),
-      from: { type: "card", id: cards[3].id },
-      to: { type: "card", id: cards[5].id },
-    });
-    edges.push({
-      id: uid("edge"),
-      from: { type: "group", id: groups[1].id },
-      to: { type: "card", id: cards[3].id },
-    });
-
+    const src = window.FCSeed;
+    const ok = src && Array.isArray(src.cards) && src.cards.length;
+    const cards = ok
+      ? src.cards.map((c, i) =>
+          makeCard(Object.assign({}, c, { order: typeof c.order === "number" ? c.order : i }), i)
+        )
+      : [];
+    const view = (ok && src.view) || { x: 80, y: 60, scale: 0.9 };
     return {
       id: "board_demo",
-      name: "示例画板",
+      seed: true,
+      seedVer: SEED_VER,
+      name: (ok && src.name) || "我的画板",
       cards,
-      groups,
-      edges,
-      view: { x: 80, y: 60, scale: 0.9 },
+      groups: (ok && src.groups) || [],
+      edges: (ok && src.edges) || [],
+      view,
     };
   }
 
@@ -354,14 +312,17 @@
     if (!state.boards.some((b) => b.id === state.activeBoardId)) {
       state.activeBoardId = state.boards[0].id;
     }
-    /* 示例画板被存成空板时，重新灌一次，避免用户打开就是白屏 */
+    /* 示例画板为空、或还是旧版占位内容时，重新灌一次 */
     const demo = state.boards.find((b) => b.id === "board_demo");
-    if (demo && demo.cards.length === 0) {
+    if (demo && (demo.cards.length === 0 || demo.seedVer !== SEED_VER)) {
       const fresh = buildDemoBoard();
       demo.cards = fresh.cards;
       demo.groups = fresh.groups;
       demo.edges = fresh.edges;
       demo.view = fresh.view;
+      demo.name = fresh.name;
+      demo.seedVer = SEED_VER;
+      save();
     }
     /* 示例画板是给新用户看的使用说明：万一被删了，自动补一块回来，永远都在 */
     if (!state.boards.some((b) => b.id === "board_demo")) {
@@ -900,7 +861,9 @@
       makeCard(Object.assign({}, c, { order: typeof c.order === "number" ? c.order : i }), i)
     );
     const board = {
-      id: seedBoard.id || "board_seed",
+      id: "board_demo",
+      seed: true,
+      seedVer: SEED_VER,
       name: seedBoard.name || "我的收藏",
       cards: cards,
       groups: seedBoard.groups || [],

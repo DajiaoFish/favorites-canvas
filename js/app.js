@@ -6263,12 +6263,24 @@
     window.__FC_SAVE_COVERS__ = saveCoversLocally;
     startCoverArchiver();
     const loaded = await S.init();
-    if (!loaded && window.FCSeed) {
-      /* 桌面版第一次打开：把随安装包带上的真实收藏灌进来 */
-      S.loadSeed(window.FCSeed);
-      firstPaint();
-      flashHint("已加载随包携带的收藏画板");
-      return;
+    if (!loaded) {
+      /* 首次打开：桌面版/单文件有内联的 FCSeed；
+         网页版部署（GitHub Pages）没有内联，就按相对路径取 seed/board.json */
+      let seed = window.FCSeed || null;
+      if (!seed && /^https?:$/.test(location.protocol)) {
+        try {
+          const res = await fetch("seed/board.json", { cache: "no-store" });
+          if (res.ok) seed = await res.json();
+        } catch (err) {
+          seed = null;
+        }
+      }
+      if (seed) {
+        S.loadSeed(seed);
+        firstPaint();
+        flashHint("已加载示例画板");
+        return;
+      }
     }
     if (loaded) {
       /* 网页版：先把本机存过的封面读回内存，首屏就直接用本地图 */
